@@ -4,85 +4,86 @@
 
 ### Uncertainty-Guided Cross-Source Response Acquisition
 
-**Spend the next reasoning call on a different source only when the current semantic evidence is uncertain.**
+**Use agreement across responses to decide when to ask another model. Combine the answers by model.**
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 
-[Overview](#overview) · [Quick start](#quick-start) · [Online API](#online-api) · [Semantic clustering](#semantic-clustering) · [Citation](#citation)
+[Paper](publications/findings-2027/ucra_findings_author_version.pdf) · [Supplement](publications/findings-2027/ucra_supplementary.pdf) · [Quick start](#quick-start) · [Online API](#online-api) · [Citation](#citation)
 
 </div>
 
-<p align="center">
-  <img src="assets/ucra-method.png" width="100%" alt="UCRA observes two target responses and one helper response, applies a semantic-entropy gate, optionally queries a second helper, and performs source-aware fusion." />
-</p>
-
 ## Overview
 
-Repeated samples from one language model are often correlated: eight answers are not necessarily
-eight independent pieces of evidence. **UCRA** uses uncertainty to decide when another model is worth
-consulting, then aggregates evidence by source rather than treating every completion as an
-independent vote.
+A target model answers **A** twice. A second model answers **B**. The responses favor A by two to one,
+yet the two models disagree. Should the system spend another call on the target or consult a third model?
 
-The reference policy has three stages:
+UCRA assigns two helpers in advance. The target and the first helper answer the same question
+independently. If every initial answer is valid and they all agree after normalization, UCRA returns
+the shared answer. Otherwise it asks the second helper once. Each model then contributes one
+distribution over its valid answers, weighted by reliability and correlations in correctness.
 
-1. **Warm start** — obtain two responses from the target model and one from helper-1.
-2. **Uncertainty-guided acquisition** — cluster semantically equivalent final answers and query
-   helper-2 only when normalized empirical semantic entropy exceeds `τ`.
-3. **Source-aware fusion** — combine the target distribution and helper answers using frozen source
-   reliability and dependence weights.
+[![UCRA pools the initial responses to test agreement. After consulting the second helper, it normalizes responses within each model and adds weighted support for each answer.](assets/ucra-method.png)](assets/ucra-method.pdf)
 
-UCRA is lightweight: it trains no verifier, reads no hidden chain of thought, and requires no token
-likelihoods.
+The diagram shows how the method works for a target sample count $n_T$ chosen before inference.
+The paper compares one, two and three target samples in a separate cached analysis.
+**The online API uses the first two target samples and one response from the first helper.**
+It ignores additional target samples. Once calibrated, the policy uses only final answers,
+validity flags and source labels.
 
 ## Paper
 
-Accepted to **Findings of AAMAS 2027**. Read the [author manuscript and supplementary material](publications/findings-2027/README.md). The public author revision is awaiting publisher DOI and ORCIDs.
+**[When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition](publications/findings-2027/README.md)**
+
+Minghua Liu and Zichuan Lin · Accepted to **Findings of AAMAS 2027**
+
+The main experiment compares UCRA with target continuation. Both policies start from identical
+responses and use the same stopping and scoring rules. Whenever UCRA asks the second helper,
+the control spends a similar budget on further target samples. A separate control always asks
+the second helper, even when the initial responses agree.
+
+| Policy | Macro accuracy | Mean target-equivalent tokens |
+|---|---:|---:|
+| Continue sampling the target | 81.85% | 23,429 |
+| **UCRA** | **84.22%** | 23,672 |
+| Always ask the second helper | 84.22% | 27,444 |
+
+Across five benchmarks and five target models, UCRA gained **2.37 percentage points**
+(95% CI [1.21, 3.68]) over target continuation at 1.04% higher mean token cost. Stopping on
+agreement saved **13.75%** of that proxy cost compared with always asking the second helper.
+The proxy scales generated tokens by model size and does not measure latency or price.
+When starting from scratch, the difference versus fixed Phi-4 was 0.93 points (95% CI [−0.49, 2.55]).
 
 ## Quick start
+
+Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/). The [CPU demo](examples/toy_ucra.py)
+uses cached answers and needs no model download or API key. The core package uses only the Python
+standard library.
 
 ```bash
 git clone https://github.com/liu-ming-hua/UCRA.git
 cd UCRA
-uv sync --extra dev
+uv sync --frozen --extra dev
 uv run python examples/toy_ucra.py
 uv run pytest -q
 ```
 
-Expected output:
+The demo prints both possible acquisition decisions.
 
 ```text
 unanimous-stop: answer=a entropy=-0.000 clusters=(0, 0, 0) helper_2=False calls=3
 cross-source-rescue: answer=b entropy=0.579 clusters=(0, 0, 1) helper_2=True calls=4
 ```
 
-The package has no runtime dependency beyond Python's standard library.
-
-## How the uncertainty gate works
-
-For semantic clusters `c` among `n` valid warm-start responses, UCRA computes
-
-\[
-U(Y) = \frac{-\sum_c \hat p(c)\log \hat p(c)}{\log n}.
-\]
-
-The reference configuration uses three responses and `τ = 0.5`:
-
-| Answer pattern | Cluster probabilities | `U(Y)` | Action |
-|---|---:|---:|---|
-| `AAA` | `(1)` | `0.000` | return consensus |
-| `AAB` | `(2/3, 1/3)` | `0.579` | query helper-2 |
-| `ABC` | `(1/3, 1/3, 1/3)` | `1.000` | query helper-2 |
-
-An invalid or truncated response takes the conservative path and queries helper-2. The policy never
-uses the gold answer when clustering, deciding, or fusing.
-
 ## Online API
 
-The online interface separates the decision from acquisition, so helper-2 is not called eagerly:
+Pass extracted final answers as `Rollout` objects. Call `decide` before requesting a response
+from the second helper, then call `finalize` with the available responses. This runnable example
+uses a stand-in for the model call and illustrative weights.
 
 ```python
 from uncertainty_reasoning.policies import UCRAPolicy
+from uncertainty_reasoning.types import Rollout
 
 policy = UCRAPolicy(
     target_model="target",
@@ -92,83 +93,80 @@ policy = UCRAPolicy(
     entropy_threshold=0.5,
 )
 
-decision = policy.decide(target_rollouts, helper_1_response)
-helper_2_response = call_helper_2() if decision.query_helper_2 else None
-result = policy.finalize(target_rollouts, helper_1_response, helper_2_response)
+def call_helper_2():
+    return Rollout(answer="B")  # Replace with a model call on the same question.
+
+target = [Rollout(answer="A"), Rollout(answer="A")]
+helper_1 = Rollout(answer="B")
+decision = policy.decide(target, helper_1)
+helper_2 = call_helper_2() if decision.query_helper_2 else None
+result = policy.finalize(target, helper_1, helper_2)
+print(result.answer, result.queried_helper_2, len(result.used))  # b True 4
 ```
 
-For offline paired evaluation, `policy.run_cached(...)` replays the same decision from a trajectory
-pool. Cached replay is an evaluation convenience, not a deployment requirement.
+Change the first helper's answer to `"A"` to see the three-call path (`a False 3`).
+For offline evaluation with all responses already available, use `policy.run_cached(...)`.
 
-## Semantic clustering
+## How the uncertainty gate works
 
-The implementation exposes a small `AnswerClusterer` interface.
+For $n$ valid initial responses, let $p_h(a)$ be the fraction in answer class $a$.
+The gate uses normalized empirical semantic entropy.
 
-### Deterministic benchmark adapter
+```math
+U(h) = -\frac{\sum_a p_h(a)\log p_h(a)}{\log n}
+```
 
-`CanonicalAnswerClusterer` is the default used by the released reference configuration. It maps
-multiple-choice labels to canonical labels and normalizes deterministic numeric/symbolic forms; for
-example, `1/2` and `0.5` share a cluster. This is appropriate when the answer space has an exact,
-task-defined equivalence rule.
+With three valid answers, querying when $U(h)>0.5$ is exactly equivalent to querying on
+disagreement. The first two entries below come from the target.
 
-### Free-form extension
+| Target | First helper | Entropy | Action at the default threshold |
+|---|---|---:|---|
+| A, A | A | 0.000 | Return A |
+| A, A | B | 0.579 | Ask the second helper |
+| A, B | A | 0.579 | Ask the second helper |
+| A, B | C | 1.000 | Ask the second helper |
 
-`BidirectionalEntailmentClusterer` groups two answers only when a caller-supplied NLI predicate
-accepts entailment in both directions. The repository intentionally does not bundle an NLI model:
-this adapter documents how free-form semantic equivalence plugs into UCRA, but it was not used to
-produce the reference benchmark results.
+A missing answer or a response marked invalid or truncated triggers consultation regardless of
+the threshold. For example, pass `Rollout(answer="", metadata={"status": "truncated"})`.
 
-The complete implementation is in
-[`src/uncertainty_reasoning/uncertainty/semantic.py`](src/uncertainty_reasoning/uncertainty/semantic.py).
+The sample-count study kept the rule “stop only on valid unanimity.” With four valid responses,
+a three-to-one split has normalized entropy 0.406, so a fixed threshold of 0.5 would miss that disagreement.
 
 ## Source-aware fusion
 
-UCRA treats all target rollouts as one empirical source distribution and each helper as one source.
-For every candidate answer it accumulates a symmetric-error composite log-likelihood based on source
-reliability. Non-negative generalized-least-squares-inspired weights reduce the influence of
-redundant sources. The maximum-scoring candidate is returned.
+In the [online example](#online-api), four responses split evenly between A and B. The target puts all its
+support on A. Both helpers support B. With the example weights, **B wins**. If the target
+instead answers A and B, it divides its support equally between the two.
 
-The implementation is deliberately modular:
+For $K$ distinct valid answers with $K\ge 2$, let $q_m(a)$ be the fraction of model $m$'s valid
+answers in class $a$. The [implementation](src/uncertainty_reasoning/policies/ucra.py) ranks
+answers by a composite log likelihood. The equivalent score below omits terms common to all candidates.
 
-```text
-src/uncertainty_reasoning/
-├── evaluation/answers.py       final-answer parsing and canonicalization
-├── uncertainty/semantic.py     clustering and empirical semantic entropy
-├── policies/ucra.py            acquisition decision and source-aware fusion
-└── types.py                    response data structures
+```math
+S(a) = \sum_m q_m(a)\, w_m\log\frac{r_m(K-1)}{1-r_m}
 ```
 
-Example parameters are in [`configs/ucra_example_parameters.json`](configs/ucra_example_parameters.json).
-For a new collection of models, estimate source reliability and dependence on a held-out development
-set, then freeze them before evaluation.
+Here $r_m$ is single-response accuracy and $w_m$ adjusts for correlations between models'
+correctness indicators. Estimate both on held-out development data and freeze them before
+evaluation. See the [example parameters](configs/ucra_example_parameters.json).
 
-## Repository layout
+Models with no valid answers contribute nothing. A single valid class wins directly.
+If every response is invalid, `result.answer` is `None`.
 
-```text
-assets/       method overview in PNG and vector PDF
-configs/      example UCRA parameters
-examples/     minimal CPU-only execution
-src/          reusable method implementation
-tests/        gate, clustering, fusion, and answer-normalization tests
-publications/ public author manuscript and supplementary material
-```
+## Semantic clustering
 
-This public repository includes the author-authorized reading copies above. It excludes manuscript sources, private submission files,
-research plans, model weights, datasets, trajectory pools, and internal experiment logs.
-
-## Scope and limitations
-
-- The reference policy has a fixed `2 × target + 1 × helper-1` warm start and at most one helper-2
-  acquisition.
-- Reliability and dependence parameters must transfer from development data to the deployment
-  domain.
-- Deterministic clustering is suitable only when answer equivalence can be specified by the task.
-- Parameter-scaled token counts are not substitutes for measured latency, energy, or API price.
+- [CanonicalAnswerClusterer](src/uncertainty_reasoning/uncertainty/semantic.py) uses
+  [deterministic normalization](src/uncertainty_reasoning/evaluation/answers.py) for structured
+  answers. For example, `1/2` and `0.5` belong to the same class.
+- `BidirectionalEntailmentClusterer` accepts a caller-supplied entailment test for free text.
+  It joins answers connected by mutual entailment. The reported benchmarks used the canonical adapter.
 
 ## Citation
 
-Please cite the accompanying paper using the [provisional citation](publications/findings-2027/README.md#citation). The DOI and final bibliographic record will be added when assigned.
+The [publication page](publications/findings-2027/README.md#citation) provides the provisional
+BibTeX entry and author copies. The publisher DOI is pending.
 
 ## License
 
-The implementation is released under the [MIT License](LICENSE). Paper PDFs carry their own stated CC BY 4.0 license.
+The implementation uses the [MIT License](LICENSE). The paper and supplement carry their
+stated CC BY 4.0 license.
