@@ -37,7 +37,7 @@ likelihoods.
 
 ## Paper
 
-Accepted to **Findings of AAMAS 2027**. Read the [author manuscript and supplementary material](publications/findings-2027/README.md). The public author revision is awaiting publisher DOI and final contact metadata.
+Accepted to **Findings of AAMAS 2027**. Read the [author manuscript and supplementary material](publications/findings-2027/README.md). The public author revision is awaiting publisher DOI and ORCIDs.
 
 ## Quick start
 

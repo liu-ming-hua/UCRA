@@ -13,8 +13,7 @@ controlled source comparison, strongest-model controls, warm-start and helper
 sensitivity analyses, and a revised method diagram. The supplement contains the
 detailed protocols and additional results.
 
-Publication status: author version, revised 2026-12-22. Publisher DOI, author
-contact metadata, and final production checks are pending. These files are not
+Publication status: author version, revised 2026-12-22. Publisher DOI, ORCIDs, and final production checks are pending. These files are not
 the publisher's version of record. Updates will be identified in Git history.
 
 The main result is a paired comparison from identical warm states: the predefined
