@@ -35,10 +35,14 @@ The reference policy has three stages:
 UCRA is lightweight: it trains no verifier, reads no hidden chain of thought, and requires no token
 likelihoods.
 
+## Paper
+
+Accepted to **Findings of AAMAS 2027**. Read the [author manuscript and supplementary material](publications/findings-2027/README.md). The public author revision is awaiting publisher DOI and final contact metadata.
+
 ## Quick start
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/liu-ming-hua/UCRA.git
 cd UCRA
 uv sync --extra dev
 uv run python examples/toy_ucra.py
@@ -146,9 +150,10 @@ configs/      example UCRA parameters
 examples/     minimal CPU-only execution
 src/          reusable method implementation
 tests/        gate, clustering, fusion, and answer-normalization tests
+publications/ public author manuscript and supplementary material
 ```
 
-This public repository intentionally excludes manuscript sources, submission-specific files,
+This public repository includes the author-authorized reading copies above. It excludes manuscript sources, private submission files,
 research plans, model weights, datasets, trajectory pools, and internal experiment logs.
 
 ## Scope and limitations
@@ -162,9 +167,8 @@ research plans, model weights, datasets, trajectory pools, and internal experime
 
 ## Citation
 
-Please cite the accompanying paper. A paper-specific BibTeX entry will be added after the archival
-record is public.
+Please cite the accompanying paper using the [provisional citation](publications/findings-2027/README.md#citation). The DOI and final bibliographic record will be added when assigned.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+The implementation is released under the [MIT License](LICENSE). Paper PDFs carry their own stated CC BY 4.0 license.
