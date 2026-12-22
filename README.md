@@ -4,12 +4,14 @@
 
 ### Uncertainty-Guided Cross-Source Response Acquisition
 
+**Accepted at AAMAS 2027**
+
 **Use agreement across responses to decide when to ask another model. Combine the answers by model.**
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 
-[Paper](publications/findings-2027/ucra_findings_author_version.pdf) · [Supplement](publications/findings-2027/ucra_supplementary.pdf) · [Quick start](#quick-start) · [Online API](#online-api) · [Citation](#citation)
+[Overview](#overview) · [Quick start](#quick-start) · [Online API](#online-api) · [Source-aware fusion](#source-aware-fusion) · [Citation](#citation)
 
 </div>
 
@@ -33,9 +35,9 @@ validity flags and source labels.
 
 ## Paper
 
-**[When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition](publications/findings-2027/README.md)**
+**When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition**
 
-Minghua Liu and Zichuan Lin · Accepted to **Findings of AAMAS 2027**
+Minghua Liu and Zichuan Lin
 
 The main experiment compares UCRA with target continuation. Both policies start from identical
 responses and use the same stopping and scoring rules. Whenever UCRA asks the second helper,
@@ -163,8 +165,7 @@ If every response is invalid, `result.answer` is `None`.
 
 ## Citation
 
-The [publication page](publications/findings-2027/README.md#citation) provides the provisional
-BibTeX entry and author copies. The publisher DOI is pending.
+Use the [provisional BibTeX entry](publications/findings-2027/#citation) until the publisher assigns a DOI.
 
 ## License
 

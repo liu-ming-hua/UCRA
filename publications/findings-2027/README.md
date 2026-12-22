@@ -1,26 +1,20 @@
-# UCRA — Findings of AAMAS 2027
+# UCRA
 
 **When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition**
 
-Minghua Liu and Zichuan Lin
+Minghua Liu and Zichuan Lin · **Accepted at AAMAS 2027**
 
-- [Author manuscript](ucra_findings_author_version.pdf)
-- [Supplementary material](ucra_supplementary.pdf)
-- [Reference implementation](../../README.md)
+[Reference implementation](../../README.md)
 
-Accepted to Findings of AAMAS 2027. This author revision incorporates the
-controlled source comparison, strongest-model controls, warm-start and helper
-sensitivity analyses, and a revised method diagram. The supplement contains the
-detailed protocols and additional results.
+The paper compares two policies that start from the same responses and stop on
+valid agreement. When more evidence is needed, UCRA asks a predefined helper
+and the control allocates a similar budget to further target samples. Averaged
+equally across 25 benchmark–target pairs, UCRA gained 2.37 percentage points in
+accuracy at 1.04% higher mean target-equivalent token cost. In a separate comparison starting from scratch,
+the confidence interval for the difference against fixed Phi-4 included zero.
 
-Publication status: author version, revised 2026-12-22. Publisher DOI, ORCIDs, and final production checks are pending. These files are not
-the publisher's version of record. Updates will be identified in Git history.
-
-The main result is a paired comparison from identical warm states: the predefined
-helper improves accuracy over approximately cost-matched target continuation by
-2.37 percentage points. The three-response gate is an agreement test. An advantage
-over fixed Phi-4 from scratch at the same proxy cost is not established by the
-current confidence interval. See the paper for the distinct comparison protocols.
+The supplement documents the evaluation protocol and additional controls.
+These author copies were revised on December 22, 2026. The publisher DOI is pending.
 
 ## Citation
 
@@ -34,7 +28,5 @@ current confidence interval. See the paper for the distinct comparison protocols
 }
 ```
 
-The paper and supplement carry their stated CC BY 4.0 license; the reference
-implementation retains the repository's MIT license. This directory contains
-public reading copies only; manuscript working files and internal research logs
-are maintained separately.
+The paper and supplement carry their stated CC BY 4.0 license. The reference
+implementation uses the repository's MIT license.
