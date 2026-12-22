@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 128" role="img" aria-labelledby="title desc">
+  <title id="title">UCRA</title>
+  <desc id="desc">Uncertainty-Guided Cross-Source Response Acquisition</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="45%" y2="100%">
+      <stop stop-color="#3579F5"/><stop offset="1" stop-color="#20439A"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="100%" x2="100%" y2="0">
+      <stop stop-color="#007C89"/><stop offset="1" stop-color="#23D8AF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#blue)" d="M11 17C11 14 13 12 16 13L29 18Q40 22 40 35V57A24 24 0 0 0 64 81V110A53 53 0 0 1 11 57Z"/>
+  <path fill="url(#green)" d="M117 17C117 14 115 12 112 13L99 18Q88 22 88 35V57A24 24 0 0 1 64 81L33 120C80 112 117 98 117 57Z"/>
+  <path fill="#FFAC24" d="M63 10Q64 7 65 10C68 21 72 26 82 30Q85 31 82 32C72 36 68 41 65 52Q64 55 63 52C60 41 56 36 46 32Q43 31 46 30C56 26 60 21 63 10Z"/>
+  <g fill="#132F47" fill-rule="evenodd" transform="translate(144 27)">
+    <path transform="translate(0 0)" d="M0 0H18V39C18 49 23 55 33 55C43 55 48 49 48 39V0H66V40C66 60 53 71 33 71C13 71 0 60 0 40Z"/>
+    <path transform="translate(77 0)" d="M67 11L56 23C51 18 46 15 38 15C26 15 18 23 18 35C18 47 26 55 38 55C46 55 51 52 56 46L68 58C61 66 51 71 37 71C16 71 0 56 0 35C0 14 16 -1 38 -1C51 -1 61 4 67 11Z"/>
+    <path transform="translate(154 0)" d="M0 0H33C51 0 62 9 62 24C62 35 57 42 48 46L65 70H44L30 49H18V70H0ZM18 15V34H32C40 34 44 31 44 24.5C44 18.5 40 15 32 15Z"/>
+    <path transform="translate(225 0)" d="M0 70L29 0H48L77 70H58L53 57H24L19 70ZM29 43H48L38.5 18Z"/>
+  </g>
+</svg>

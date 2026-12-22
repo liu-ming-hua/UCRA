@@ -1,15 +1,16 @@
 <div align="center">
 
-# UCRA
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ucra-wordmark-dark.svg">
+  <img src="assets/ucra-wordmark.svg" width="304" alt="UCRA">
+</picture>
 
 ### Uncertainty-Guided Cross-Source Response Acquisition
 
 **Accepted at AAMAS 2027**
 
-**Use agreement across responses to decide when to ask another model. Combine the answers by model.**
-
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-285DC2?style=flat-square)](https://www.python.org/)
+[![MIT license](https://img.shields.io/badge/License-MIT-007C89?style=flat-square)](LICENSE)
 
 [Overview](#overview) · [Quick start](#quick-start) · [Online API](#online-api) · [Source-aware fusion](#source-aware-fusion) · [Citation](#citation)
 
@@ -20,10 +21,12 @@
 A target model answers **A** twice. A second model answers **B**. The responses favor A by two to one,
 yet the two models disagree. Should the system spend another call on the target or consult a third model?
 
-UCRA assigns two helpers in advance. The target and the first helper answer the same question
-independently. If every initial answer is valid and they all agree after normalization, UCRA returns
-the shared answer. Otherwise it asks the second helper once. Each model then contributes one
-distribution over its valid answers, weighted by reliability and correlations in correctness.
+UCRA assigns two helpers in advance. The target and the first helper answer independently.
+
+- **When to ask.** If all initial answers are valid and agree after normalization, return the
+  shared answer. Otherwise, ask the second helper once.
+- **How to choose.** Group the valid answers by model. Weight each model's answer distribution
+  using its reliability and correlations in correctness, then select the answer with the most support.
 
 [![UCRA pools the initial responses to test agreement. After consulting the second helper, it normalizes responses within each model and adds weighted support for each answer.](assets/ucra-method.png)](assets/ucra-method.pdf)
 
