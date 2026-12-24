@@ -172,5 +172,5 @@ Use the [provisional BibTeX entry](publications/findings-2027/#citation) or the 
 
 ## License
 
-The implementation uses the [MIT License](LICENSE). The paper and supplement carry their
-stated CC BY 4.0 license.
+The implementation uses the [MIT License](LICENSE). The arXiv manuscript carries
+its stated CC BY 4.0 license.

@@ -13,8 +13,8 @@ equally across 25 benchmark–target pairs, UCRA gained 2.37 percentage points i
 accuracy at 1.04% higher mean target-equivalent token cost. In a separate comparison starting from scratch,
 the confidence interval for the difference against fixed Phi-4 included zero.
 
-The supplement documents the evaluation protocol and additional controls.
-These author copies were revised on December 22, 2026. The publisher DOI is pending.
+The arXiv version contains the full manuscript, appendices, evaluation protocol and additional controls.
+The publisher DOI is pending.
 
 ## Citation
 
@@ -31,5 +31,5 @@ These author copies were revised on December 22, 2026. The publisher DOI is pend
 }
 ```
 
-The paper and supplement carry their stated CC BY 4.0 license. The reference
+The arXiv manuscript carries its stated CC BY 4.0 license. The reference
 implementation uses the repository's MIT license.
