@@ -12,7 +12,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-285DC2?style=flat-square)](https://www.python.org/)
 [![MIT license](https://img.shields.io/badge/License-MIT-007C89?style=flat-square)](LICENSE)
 
-[Overview](#overview) · [Quick start](#quick-start) · [Online API](#online-api) · [Source-aware fusion](#source-aware-fusion) · [Citation](#citation)
+[arXiv paper](https://arxiv.org/abs/2612.38239) · [Overview](#overview) · [Quick start](#quick-start) · [Online API](#online-api) · [Source-aware fusion](#source-aware-fusion) · [Citation](#citation)
 
 </div>
 
@@ -38,7 +38,7 @@ validity flags and source labels.
 
 ## Paper
 
-**When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition**
+**[When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition](https://arxiv.org/abs/2612.38239)**
 
 Minghua Liu and Zichuan Lin
 
@@ -168,7 +168,7 @@ If every response is invalid, `result.answer` is `None`.
 
 ## Citation
 
-Use the [provisional BibTeX entry](publications/findings-2027/#citation) until the publisher assigns a DOI.
+Use the [provisional BibTeX entry](publications/findings-2027/#citation) or the [arXiv record](https://arxiv.org/abs/2612.38239).
 
 ## License
 

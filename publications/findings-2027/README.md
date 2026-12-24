@@ -1,10 +1,10 @@
 # UCRA
 
-**When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition**
+**[When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition](https://arxiv.org/abs/2612.38239)**
 
 Minghua Liu and Zichuan Lin · **Accepted at AAMAS 2027**
 
-[Reference implementation](../../README.md)
+[arXiv version](https://arxiv.org/abs/2612.38239) · [Reference implementation](../../README.md)
 
 The paper compares two policies that start from the same responses and stop on
 valid agreement. When more evidence is needed, UCRA asks a predefined helper
@@ -22,9 +22,12 @@ These author copies were revised on December 22, 2026. The publisher DOI is pend
 @misc{liu2027ucra,
   title = {When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition},
   author = {Liu, Minghua and Lin, Zichuan},
-  year = {2027},
-  note = {Accepted to Findings of AAMAS 2027; author version},
-  url = {https://github.com/liu-ming-hua/UCRA/tree/main/publications/findings-2027}
+  year = {2026},
+  note = {Accepted at AAMAS 2027},
+  eprint = {2612.38239},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2612.38239}
 }
 ```
 
